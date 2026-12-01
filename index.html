@@ -3,22 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Val Khazin</title>
-  <meta name="description" content="I'm Val Khazin. A public page with plain-language notes on travel, everyday technology, food, and photographs, plus links to recent writing and profiles.">
+  <title>Val Khazin | Entrepreneur, Volunteer &amp; Philanthropist</title>
+  <meta name="description" content="Val Khazin is an entrepreneur, founder of BulkSupplies LLC, and volunteer who supports nonprofits and writes on travel, tech, food, and photography.">
   <link rel="canonical" href="https://valentinkhazin.online/">
   <link rel="icon" type="image/png" href="avatar.png">
-  <meta property="og:title" content="Val Khazin">
-  <meta property="og:description" content="I'm Val Khazin. A public page with plain-language notes on travel, everyday technology, food, and photographs, plus links to recent writing and profiles.">
+  <meta property="og:title" content="Val Khazin | Entrepreneur, Volunteer &amp; Philanthropist">
+  <meta property="og:description" content="Val Khazin is an entrepreneur, founder of BulkSupplies LLC, and volunteer who supports nonprofits and writes on travel, tech, food, and photography.">
   <meta property="og:url" content="https://valentinkhazin.online/">
-  <meta property="og:image" content="https://valentinkhazin.online/avatar.png">
+  <meta property="og:image" content="https://valentinkhazin.online/photo.jpg">
   <meta property="og:type" content="website">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Person",
     "name": "Val Khazin",
+    "jobTitle": "Founder",
+    "description": "Val Khazin is an entrepreneur, volunteer, and philanthropist. He is the founder of BulkSupplies LLC, supports nonprofits serving people experiencing homelessness, and volunteers regularly at a food bank and local pet shelters.",
     "url": "https://valentinkhazin.online/",
-    "image": "https://valentinkhazin.online/avatar.png",
+    "image": "https://valentinkhazin.online/photo.jpg",
+    "worksFor": {
+      "@type": "Organization",
+      "name": "BulkSupplies LLC",
+      "description": "An international logistics company that sells high-end experimental technology."
+    },
     "sameAs": [
       "https://www.linkedin.com/in/valkhazin/",
       "https://medium.com/@valkhazin",
@@ -93,29 +100,12 @@
     }
 
     .identity {
-      display: flex;
-      align-items: flex-end;
-      gap: 18px;
-      padding: 0 32px;
-      margin-top: -54px;
-      position: relative;
-      z-index: 1;
-    }
-
-    .avatar {
-      width: 108px;
-      height: 108px;
-      border-radius: 50%;
-      border: 4px solid var(--surface);
-      background: var(--surface);
-      object-fit: cover;
-      flex-shrink: 0;
-      box-shadow: 0 3px 12px rgba(31, 41, 51, 0.12);
+      padding: 26px 32px 0;
     }
 
     h1 {
-      margin: 0 0 10px;
-      font-size: 1.9rem;
+      margin: 0;
+      font-size: 1.95rem;
       line-height: 1.2;
       font-weight: 700;
       letter-spacing: -0.015em;
@@ -123,7 +113,7 @@
     }
 
     main {
-      padding: 24px 32px 36px;
+      padding: 20px 32px 36px;
     }
 
     section + section {
@@ -140,12 +130,37 @@
       color: var(--text);
     }
 
-    .bio p {
+    .bio-intro {
+      display: flex;
+      align-items: flex-start;
+      gap: 26px;
+      margin-bottom: 18px;
+    }
+
+    .portrait {
+      width: 220px;
+      height: 220px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--pill-bg);
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 3px 12px rgba(31, 41, 51, 0.08);
+    }
+
+    .bio-lead {
+      min-width: 0;
+    }
+
+    .bio p,
+    .philanthropy p {
       margin: 0 0 14px;
       color: var(--text);
     }
 
-    .bio p:last-child {
+    .bio p:last-child,
+    .bio-lead p:last-child,
+    .philanthropy p:last-child {
       margin-bottom: 0;
     }
 
@@ -211,7 +226,7 @@
       outline-offset: 2px;
     }
 
-    @media (max-width: 560px) {
+    @media (max-width: 600px) {
       body {
         padding: 12px 10px 32px;
       }
@@ -221,23 +236,25 @@
       }
 
       .identity {
-        padding: 0 20px;
-        margin-top: -44px;
-        gap: 14px;
-      }
-
-      .avatar {
-        width: 88px;
-        height: 88px;
+        padding: 20px 20px 0;
       }
 
       h1 {
-        font-size: 1.55rem;
-        margin-bottom: 6px;
+        font-size: 1.6rem;
       }
 
       main {
-        padding: 20px 20px 28px;
+        padding: 18px 20px 28px;
+      }
+
+      .bio-intro {
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .portrait {
+        width: 180px;
+        height: 180px;
       }
 
       .profile-list {
@@ -251,16 +268,28 @@
     <header class="hero">
       <img class="banner" src="banner.jpg" alt="Calm lake and hills at first light" width="1500" height="500">
       <div class="identity">
-        <img class="avatar" src="avatar.png" alt="Abstract landscape mark for Val Khazin" width="108" height="108">
         <h1>Val Khazin</h1>
       </div>
     </header>
 
     <main>
       <section class="bio" aria-label="About">
-        <p>I'm Val Khazin. This is a public page under my name, and a place to find writing published under that name.</p>
-        <p>The subjects are ordinary ones: travel, everyday technology, food, photographs, and other small practical topics. The notes are written in plain language and are meant to be useful without telling a life story. On travel, that includes packing a carry-on from a list written before the bag is open and closing it when the list is done, or walking the first hour in a new city with a simple map rather than opening five apps. On everyday technology, it means trying a tool you already have, such as a phone's offline notes app, before adding another. On photographs, it comes down to looking closely at a picture, stepping a little closer instead of zooming, and letting the edges of the frame cut away the clutter. On food, it means simple meals built from a few things that keep well: a grain, something fresh that does not bruise easily, and a flavor you already like.</p>
-        <p>I don't post a résumé here, and this page does not list a workplace or a location. If you searched the name, this is one of the public pages, and the writing is linked from here.</p>
+        <div class="bio-intro">
+          <img class="portrait" src="photo.jpg" alt="Val Khazin" width="220" height="220">
+          <div class="bio-lead">
+            <p>Val Khazin is an entrepreneur and the founder of BulkSupplies LLC, an international logistics company that sells high-end experimental technology.</p>
+            <p>This public profile for Valentin Khazin brings together a concise overview of his work, his charitable giving and volunteer time, and direct links to articles and accounts published online. Readers looking up his name can use this page as a starting point for his writing and public profiles listed below.</p>
+          </div>
+        </div>
+        <p>Outside of work and volunteering, he publishes plain-language notes on ordinary, practical subjects: travel, everyday technology, food, and photographs. His writing aims to stay useful without overcomplicating everyday routines. On travel, he writes about packing a carry-on from a written list before opening the bag, or walking an unfamiliar area with a simple map instead of juggling several apps. On everyday technology, he favors trying tools already on hand, such as a phone's offline notes app, before adding another service. On photographs, he focuses on looking closely at a picture, stepping closer rather than zooming, and letting the edges of the frame clear away clutter. On food, he shares simple meals built around a few staples that keep well: a grain, something fresh, and a familiar flavor.</p>
+      </section>
+
+      <section class="philanthropy" aria-labelledby="philanthropy-volunteering">
+        <h2 id="philanthropy-volunteering">Philanthropy and volunteering</h2>
+        <p>Following the success of BulkSupplies LLC, Val has made charitable giving and regular volunteering a steady part of his routine. He keeps both practical, understated, and centered on direct, everyday needs.</p>
+        <p>Through his giving, he supports several nonprofits serving people experiencing homelessness. That support goes toward practical necessities, including shelter, housing, and essential supplies. Rather than starting a separate initiative from scratch, he prefers to back nonprofits already doing steady, direct work in those areas so resources reach where they are needed.</p>
+        <p>Alongside charitable giving, he volunteers regularly at a food bank. His time there focuses on the straightforward tasks that keep food moving to people who need it: sorting incoming items, packing food, and distributing groceries. It is practical, hands-on work that depends on steady help showing up consistently.</p>
+        <p>He also volunteers regularly at local pet shelters, spending time on animal care and helping with adoptions. Shelter work involves quiet, routine attention to animals waiting for homes and lending a hand during the adoption process. Like food bank shifts, it is grounded, everyday volunteer work that he values being part of.</p>
       </section>
 
       <section aria-labelledby="recent-writing">
