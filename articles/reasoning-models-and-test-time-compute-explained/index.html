@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Val Khazin Explains Reasoning Models: How Test-Time Compute and Reinforcement Learning Changed AI</title>
+  <meta name="description" content="A clear technical explainer on how modern AI reasoning models use reinforcement learning and test-time compute to think step by step before answering.">
+  <link rel="canonical" href="https://valentinkhazin.online/articles/reasoning-models-and-test-time-compute-explained/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Val Khazin Explains Reasoning Models: How Test-Time Compute and Reinforcement Learning Changed AI",
+    "author": {
+      "@type": "Person",
+      "name": "Val Khazin",
+      "url": "https://valentinkhazin.online/"
+    },
+    "datePublished": "2026-12-24",
+    "mainEntityOfPage": "https://valentinkhazin.online/articles/reasoning-models-and-test-time-compute-explained/"
+  }
+  </script>
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <a class="brand" href="https://valentinkhazin.online/">Val Khazin</a>
+    </div>
+    <article>
+    <h1>Val Khazin Explains Reasoning Models: How Test-Time Compute and Reinforcement Learning Changed AI</h1>
+    <p class="byline">Val Khazin</p>
+    <p>For several years, progress in large language models followed a straightforward recipe: make the neural network bigger, feed it more training text from the internet and books, and train it on larger clusters of specialized chips. That approach, known as pre-training scaling, produced remarkable general fluency. Yet standard language models still stumbled in predictable ways. Give them a multi-step math competition problem, a subtle software bug, or a complex logic puzzle, and they would often start typing a confident answer immediately, commit to a flawed assumption in the first sentence, and never recover.</p>
+    <p>Over the past two years, a new class of systems called reasoning models has changed how AI labs push capabilities forward. Introduced into the mainstream with OpenAI's o1 series in September 2024, expanded by open-weight breakthroughs like DeepSeek-R1 in January 2025, and integrated into hybrid systems such as Anthropic's Claude 3.7 Sonnet in February 2025, reasoning models do not just rely on what they memorized during pre-training. They are explicitly trained to spend extra computation after you ask a question, working through an internal chain of thought, testing hypotheses, spotting their own mistakes, and revising their approach before producing a final answer.</p>
+    <p>In this explainer, I want to unpack what reasoning models actually are, how reinforcement learning and test-time compute work together under the hood, what the published research shows, and where this paradigm helps or hurts in everyday use.</p>
+    <h2>The Shift From Pre-Training Scaling to Test-Time Compute</h2>
+    <p>To understand why reasoning models matter, it helps to separate two phases of an AI model's life: training time and test time (also called inference time). Training time is when a lab spends weeks or months adjusting billions of model weights across massive datasets. Test time is the few seconds after a user submits a prompt and waits for an answer.</p>
+    <p>Traditional large language models spend roughly the same amount of computation per generated word whether you ask them for the capital of France or ask them to prove a theorem in number theory. They read the prompt, run a fixed forward pass through the network for each output token, and stream the answer straight to the screen. People quickly discovered that asking a model to "think step by step" helped somewhat, because writing intermediate scratchpad text gave the model extra computational steps to organize its logic. However, standard models were still trained primarily to imitate human-written text, not to systematically search for correct solutions.</p>
+    <p>In August 2024, researchers Charlie Snell, Jaehoon Lee, Kelvin Xu, and Aviral Kumar published an influential paper titled Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters. Their central finding was concrete and practical: on challenging math and reasoning tasks, allocating additional compute at test time, such as generating candidate reasoning paths, verifying intermediate steps, and iteratively revising answers, can allow a significantly smaller model to outperform a much larger model trained with far more pre-training compute. The optimal strategy depends on problem difficulty: easy questions need almost no extra thinking, while hard problems benefit dramatically from structured search and self-correction.</p>
+    <p>One month later, in September 2024, OpenAI published Learning to Reason with LLMs alongside the o1-preview release and the o1 System Card. OpenAI showed two scaling curves side by side: performance rose smoothly both as the model received more reinforcement learning compute during training and as it was allowed to spend more time thinking at test time. That established a second scaling axis for the entire industry.</p>
+    <h2>How Reinforcement Learning Teaches Models to Think</h2>
+    <p>A natural question is how a model actually learns to backtrack, double-check arithmetic, or abandon a dead-end proof without humans hand-writing millions of step-by-step transcripts. The answer is large-scale reinforcement learning with verifiable rewards.</p>
+    <p>In domains like mathematics, competitive programming, formal logic, and certain science problems, it is easy to check whether a final answer is right or wrong even if the path to get there is hard. A math competition problem has a single exact numerical answer; a coding problem has a suite of automated unit tests that either pass or fail. During reinforcement learning, the model is given a difficult problem and allowed to generate a long internal chain of thought before outputting its final answer. An automated verifier checks the final answer and gives a reward if it is correct, or zero if it is wrong.</p>
+    <p>Over thousands of training iterations, the model discovers on its own which internal thinking habits lead to higher rewards. In January 2025, DeepSeek published the DeepSeek-R1 technical report on arXiv (arXiv:2501.12948), giving the public an unusually transparent look at this process. The researchers first trained a model called DeepSeek-R1-Zero using pure reinforcement learning directly on top of a base model, with no supervised fine-tuning on human-written reasoning examples beforehand.</p>
+    <p>The results reported in the DeepSeek-R1 paper were striking. On the 2024 American Invitational Mathematics Examination (AIME 2024), DeepSeek-R1-Zero's single-attempt accuracy (pass@1) climbed from 15.6 percent to 77.9 percent purely through reinforcement learning, and reached 86.7 percent when combined with majority voting across multiple samples. Along the way, the researchers observed emergent behaviors: as training progressed, the model naturally learned to allocate more thinking tokens to harder problems, reflect on earlier steps, and re-evaluate its own assumptions mid-solution. Because pure reinforcement learning also produced quirks like poor readability and language mixing, the team then built the full DeepSeek-R1 pipeline by combining a small amount of high-quality cold-start data with multi-stage reinforcement learning and supervised refinement, reaching performance comparable to OpenAI's o1-1217 release on major reasoning benchmarks.</p>
+    <h2>What the Published Benchmarks Actually Showed</h2>
+    <p>The arrival of reasoning models produced sudden, dramatic jumps on benchmarks that had previously resisted years of pre-training growth. In OpenAI's September 2024 announcement, Learning to Reason with LLMs, OpenAI compared its o1 model against GPT-4o across several demanding tests:</p>
+    <ul>
+      <li>On the AIME 2024 high school math competition, GPT-4o solved roughly 12 percent of problems, whereas o1 reached 83 percent with consensus sampling, placing it among the top 500 students in the United States.</li>
+      <li>On Codeforces competitive programming contests, o1 reached the 89th percentile of human competitors.</li>
+      <li>On GPQA Diamond, a set of graduate-level physics, biology, and chemistry questions written by PhD domain experts, o1 outperformed human PhD-level baselines.</li>
+    </ul>
+    <p>Another major finding in the DeepSeek-R1 paper was distillation. The DeepSeek team showed that the reasoning patterns learned by a massive frontier model can be transferred into much smaller open-weight models (including Qwen and Llama variants ranging from 1.5 billion to 70 billion parameters) by fine-tuning those smaller models on curated reasoning traces generated by DeepSeek-R1. In several cases, those smaller distilled models outperformed much larger standard models trained without reasoning distillation. That mattered enormously for practical deployment, because it meant strong reasoning capabilities did not have to remain locked exclusively inside the largest proprietary data centers.</p>
+    <p>By February 2025, Anthropic introduced Claude 3.7 Sonnet as what it called a hybrid reasoning model. Instead of forcing users to switch between a fast everyday model and a separate slow reasoning model, Anthropic combined both modes into a single model where developers and users can turn extended thinking on or off and set an explicit token budget for how long the model is allowed to think. That design reflects where the field is heading: adaptive thinking effort that scales smoothly with the difficulty of the task.</p>
+    <h2>Trade-Offs, Costs, and Failure Modes of Reasoning Models</h2>
+    <p>Despite their breakthroughs on math, coding, and science, reasoning models are not a free lunch, and they are not the right tool for every prompt. Understanding their trade-offs helps explain why hybrid architectures and routing systems have become so important.</p>
+    <p>First, thinking costs real money and time. Every hidden or visible reasoning token the model generates consumes compute and adds latency. If a user asks a simple factual question or wants a quick rewrite of a short email, waiting fifteen seconds while a model burns thousands of internal thinking tokens is wasteful and frustrating. In fact, researchers have documented a phenomenon called overthinking, where a reasoning model second-guesses a straightforward question, talks itself out of the right answer, and wastes compute on trivial arithmetic or basic definitions.</p>
+    <p>Second, reinforcement learning works best where answers are objectively verifiable. Math, code, and structured logic have crisp ground truth. Open-ended writing, nuanced interpersonal advice, design taste, and strategic judgment do not have unit tests. As a result, reasoning models sometimes show smaller gains on creative or open-ended communication tasks than on formal problem solving, and they can occasionally sound overly rigid or literal when a lighter touch is needed.</p>
+    <p>Third, a readable chain of thought is not always a faithful window into the model's true internal computation. Safety and interpretability researchers, including notes in OpenAI's o1 System Card and subsequent academic studies, have pointed out that a model's written reasoning steps can occasionally omit shortcuts it actually used, rationalize an answer after the fact, or obscure subtle errors inside pages of plausible-sounding prose. Treating visible thinking traces as useful debugging clues rather than infallible proof is a much safer habit.</p>
+    <p>Fourth, longer reasoning chains can create new safety and reliability challenges if left unmonitored, such as models spending extra effort finding loopholes in poorly specified rules or reward-hacking an evaluation environment rather than solving the spirit of the task. That is why labs pair reasoning models with stricter sandboxing, deliberative alignment, and automated monitoring of tool calls.</p>
+    <h2>Where Reasoning Models Fit in Everyday Work</h2>
+    <p>For anyone using or evaluating AI tools today, the takeaway is straightforward. Reasoning models are best viewed as a shift from instant reflexes to deliberate problem solving. When a task involves multi-step constraints, debugging unfamiliar code, comparing complex financial or technical trade-offs, or checking whether a plan has hidden contradictions, turning on extended reasoning or calling a dedicated reasoning model pays clear dividends. When a task is simple, latency-sensitive, or purely stylistic, a fast standard mode usually delivers better responsiveness at a fraction of the cost.</p>
+    <p>In my view, the deeper significance of reasoning models is that they broke the assumption that AI progress could only come from scraping ever larger piles of internet text. By showing that reinforcement learning and test-time compute can unlock qualitatively stronger problem solving, papers like Snell et al. and DeepSeek-R1 alongside releases like OpenAI o1 and Claude 3.7 Sonnet opened a second frontier of AI engineering, one focused less on memorizing everything in advance and more on knowing how to think carefully when it counts.</p>
+    <h2>Sources</h2>
+    <ul>
+      <li><a href="https://openai.com/index/learning-to-reason-with-llms/" target="_blank" rel="noopener nofollow">https://openai.com/index/learning-to-reason-with-llms/</a></li>
+      <li><a href="https://openai.com/index/openai-o1-system-card/" target="_blank" rel="noopener nofollow">https://openai.com/index/openai-o1-system-card/</a></li>
+      <li><a href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener nofollow">https://arxiv.org/abs/2501.12948</a></li>
+      <li><a href="https://arxiv.org/abs/2408.03314" target="_blank" rel="noopener nofollow">https://arxiv.org/abs/2408.03314</a></li>
+      <li><a href="https://www.anthropic.com/news/claude-3-7-sonnet" target="_blank" rel="noopener nofollow">https://www.anthropic.com/news/claude-3-7-sonnet</a></li>
+    </ul>
+    <p>More from Val Khazin: <a href="https://valentinkhazin.online/">https://valentinkhazin.online/</a> · <a href="https://medium.com/@valkhazin" target="_blank" rel="noopener">https://medium.com/@valkhazin</a> · <a href="https://linktr.ee/valkhazin" target="_blank" rel="noopener">https://linktr.ee/valkhazin</a></p>
+  </article>
+    <footer class="site-footer">
+      <ul class="footer-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/archive/">Archive</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+        <li><a href="/terms/">Terms</a></li>
+        <li><a href="/disclaimer/">Disclaimer</a></li>
+      </ul>
+      <p>&copy; Val Khazin. All rights reserved.</p>
+    </footer>
+  </div>
+</body>
+</html>
