@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Val Khazin on the New Generation of AI Agents: Tool Use, Planning, Memory, and Failure Modes</title>
+  <meta name="description" content="An in-depth, plain-language guide to how modern AI agents use tools, plan multi-step work, manage memory, and where they still break down in practice.">
+  <link rel="canonical" href="https://valentinkhazin.online/articles/how-modern-ai-agents-work-and-where-they-fail/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Val Khazin on the New Generation of AI Agents: Tool Use, Planning, Memory, and Failure Modes",
+    "author": {
+      "@type": "Person",
+      "name": "Val Khazin",
+      "url": "https://valentinkhazin.online/"
+    },
+    "datePublished": "2026-12-24",
+    "mainEntityOfPage": "https://valentinkhazin.online/articles/how-modern-ai-agents-work-and-where-they-fail/"
+  }
+  </script>
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <a class="brand" href="https://valentinkhazin.online/">Val Khazin</a>
+    </div>
+    <article>
+    <h1>Val Khazin on the New Generation of AI Agents: Tool Use, Planning, Memory, and Failure Modes</h1>
+    <p class="byline">Val Khazin</p>
+    <p>Over the past two years, the conversation around artificial intelligence has shifted from chatbots that answer a single prompt to software systems that can take action across multiple steps. People call these systems AI agents. When I read engineering blogs, benchmark papers, and product announcements from the major AI labs, I see the same pattern everywhere: the model is no longer just generating text for a human to copy and paste. Instead, it is placed inside a loop where it can inspect an environment, call external tools, read the results, revise its plan, and keep working until a task is finished or a human steps in.</p>
+    <p>That shift sounds simple on the surface, yet it changes almost everything about how AI behaves in the real world. A standard chatbot produces one response and stops. An agent runs continuously over many turns, which means small strengths compound into useful automation, and small mistakes can compound into expensive failures. In this guide, I want to walk through what actually distinguishes modern AI agents from simpler workflows, how their core building blocks work under the hood, and what public benchmarks and engineering guides reveal about where they still fall short.</p>
+    <h2>Workflows Versus Autonomous Agents</h2>
+    <p>One of the clearest distinctions in the recent literature comes from Anthropic's engineering guide, Building Effective Agents. In that essay, Anthropic draws a firm line between workflows and agents. A workflow is a system where large language models and external tools are coordinated through predefined code paths written by human developers. You might have step one summarize a document, step two classify it, and step three route it to a database. The model does the language work, while traditional software controls the sequence of steps.</p>
+    <p>An autonomous agent works differently. In an agent, the model itself dynamically directs its own process and decides which tools to call, in what order, and when to stop. OpenAI makes a similar point in its practical guide to building agents, describing an agent as a system that independently accomplishes tasks on a user's behalf by combining a model, instructions, and tools inside an execution loop. The loop continues until the model hits a clear exit condition, such as producing a final answer, triggering a guardrail, or reaching a maximum number of steps.</p>
+    <p>This distinction matters because many organizations reach for full autonomy when a structured workflow would be faster, cheaper, and easier to audit. Anthropic explicitly advises teams to start with the simplest solution possible and add agentic autonomy only when the task is genuinely open-ended, such as diagnosing an unfamiliar software bug or conducting multi-source research where the exact number of steps cannot be predicted in advance. From what I have observed reading deployment reports, the most reliable production systems today are often hybrids: deterministic workflows for predictable stages, with bounded agent loops reserved for the messy parts that require judgment.</p>
+    <h2>How Tool Use Connects Models to the Real World</h2>
+    <p>A language model on its own is essentially a text-prediction engine sealed inside a box. It cannot check live inventory, run a test suite, query a database, or open a webpage unless developers give it hands. Those hands are tools: structured functions or interfaces that the model can request to invoke.</p>
+    <p>In practice, tool use works through a structured conversation between the model and a host application. The host provides the model with a catalog of available tools, describing each tool's name, purpose, and expected input parameters. When the model decides it needs external information or wants to take an action, it emits a structured tool call instead of a final answer to the user. The host executes that tool in the real world, captures the output or error message, and feeds the result back into the model's context window so the model can decide what to do next.</p>
+    <p>For a long time, every AI application had to write custom glue code to connect models to every data source and software service. That created a fragmented ecosystem where connecting five models to ten enterprise tools required fifty separate integrations. In November 2024, Anthropic introduced and open-sourced the Model Context Protocol, commonly known as MCP, to standardize how AI applications connect to external data sources and tools. Rather than building bespoke connectors for each tool and each model host, developers can expose a tool or data repository through a single MCP server and connect any compatible client to it. OpenAI followed with its own platform investments, announcing new tools for building agents in March 2025, including the Responses API, built-in web search, file search, computer use capabilities, and an open-source Agents SDK designed to coordinate single and multi-agent systems.</p>
+    <p>Still, connecting a tool is only half the battle. Anthropic's engineering team emphasizes what they call the agent-computer interface, drawing a direct parallel to human-computer interface design. Just as humans make mistakes when a website has confusing buttons or cryptic error messages, AI agents fail when tool definitions are ambiguous, parameter names are unclear, or error outputs do not explain how to recover. Investing time in clean tool documentation, clear parameter formats, and informative error messages often improves agent reliability more than tweaking the main prompt.</p>
+    <h2>Planning and Multi-Step Reasoning</h2>
+    <p>Once an agent has tools, it needs a way to break a broad goal into concrete steps without losing track of the big picture. Early agent experiments relied on rigid prompting templates that told a model to think, act, and observe in strict alternation. Modern agents combine that basic loop with stronger underlying reasoning capabilities and explicit planning patterns.</p>
+    <p>At a high level, planning in today's agents tends to take one of three forms. The first is dynamic step-by-step planning, where the model inspects the latest tool output and decides the single best next action. This works well for exploratory tasks like debugging code, because an error message from a compiler immediately changes what the agent should inspect next. The second is upfront task decomposition, often called an orchestrator-worker pattern. Here, a central model breaks a complex request into smaller subtasks, hands each subtask to a specialized sub-agent or worker call, and synthesizes the results at the end. OpenAI's Agents SDK formalizes a related concept through handoffs, allowing a triage agent to transfer a conversation cleanly to a specialist agent with a narrower set of instructions and tools.</p>
+    <p>The third pattern is iterative refinement, sometimes described as an evaluator-optimizer loop. One model pass drafts a solution, and another pass (or an automated verifier such as a unit test suite or linter) critiques the draft against explicit criteria. When the environment itself provides ground-truth verification, such as code that either passes or fails automated tests, agents improve dramatically. When the task has no objective verifier, such as judging whether a strategic memo is persuasive, planning becomes much harder because the agent can easily convince itself that a flawed draft is complete.</p>
+    <h2>Memory and Context Management</h2>
+    <p>Memory is one of the most misunderstood parts of AI agents. People often assume an agent "remembers" everything the way a human colleague does, but a language model does not automatically retain anything between separate runs. What looks like memory is actually a combination of carefully engineered storage layers.</p>
+    <p>The first layer is working memory, which lives inside the model's active context window. Every prompt, tool call, file snippet, and error log from the current task sits in this working memory. Although context windows have grown dramatically, stuffing an entire repository or hundreds of web pages into working memory still degrades attention, increases latency, and drives up compute costs. As a result, well-engineered agents actively prune, summarize, or paginate tool outputs so the active context stays focused on what matters right now.</p>
+    <p>The second layer is external or long-term memory. Developers store facts, user preferences, past decisions, or indexed documents outside the model, typically in databases, plain files, or vector stores. When a new task begins, the agent retrieves only the relevant slices and injects them into working memory. A third layer is procedural memory, which consists of reusable instructions, templates, and checklists that encode how an organization wants recurring tasks performed.</p>
+    <p>Even with these layers, memory remains brittle. Retrieval systems can miss a crucial detail phrased differently from the query, or they can surface outdated notes that contradict a newer decision. In long-running tasks, agents also suffer from context drift: after twenty or thirty tool calls, an early constraint from the user's original prompt can be drowned out by pages of intermediate logs, causing the agent to violate a rule it followed faithfully on step one.</p>
+    <h2>Where Modern AI Agents Still Fail</h2>
+    <p>Despite impressive demos, public benchmarks make it clear that AI agents are still far from universally reliable. Looking at the two most widely cited agent benchmarks, SWE-bench Verified for software engineering and OSWorld for general desktop computer use, helps ground expectations in real numbers.</p>
+    <p>OpenAI introduced SWE-bench Verified in August 2024 as a human-validated subset of 500 real-world Python software engineering issues drawn from open-source GitHub repositories, filtering out underspecified or impossible test cases from the original dataset. Coding agents have made remarkable progress on this benchmark. Stanford's 2026 AI Index Report notes that, as of February 2026, on a standardized leaderboard view where every model runs in the same agent setup, the leading model resolved approximately 76.8 percent of SWE-bench Verified issues, with several other top models grouped between 70 and 76 percent. That is a major leap from single-digit scores just a few years ago. Yet turning those numbers around reveals the reality of production engineering: even the strongest models on that standardized leaderboard still fail to resolve roughly a quarter of well-specified software issues on a curated benchmark. In real engineering teams, where requirements are ambiguous and codebases span multiple languages and proprietary services, failure rates can be higher still.</p>
+    <p>The gap is even wider when agents leave clean text interfaces and try to operate general desktop software through a graphical user interface. OSWorld, introduced in a 2024 research paper by Xie and colleagues, evaluates multimodal agents on 369 real computer tasks across Ubuntu, Windows, and macOS applications such as spreadsheets, browsers, file managers, and video editors. Early agents scored near 12 percent on OSWorld, compared with human performance above 70 percent. While newer multimodal models and hybrid approaches that combine APIs with visual clicking have pushed OSWorld scores meaningfully higher, complex multi-step desktop workflows that require sustained coordination across several apps still show high failure rates.</p>
+    <p>Beyond benchmark scores, several recurring failure modes show up across real-world deployments:</p>
+    <ul>
+      <li>Compounding error rates: If an agent has a 95 percent chance of getting any single step right, a 20-step workflow has only about a 36 percent chance of finishing without a single mistake unless the agent can detect and recover from errors along the way.</li>
+      <li>Fragile recovery from unexpected states: Pop-up dialogs, rate limits, subtle web layout changes, or ambiguous error messages frequently send agents into repetitive loops where they retry the exact same failing action until they hit a step limit.</li>
+      <li>Prompt injection and security boundaries: Because agents read untrusted external content such as web pages, emails, and support tickets, malicious instructions hidden inside that data can trick an agent into misusing its tools or leaking sensitive information.</li>
+      <li>High cost and latency: Autonomous loops multiply token usage. A task that takes a single model call in a chat window might trigger dozens of calls in an agent loop, making careless deployments slow and expensive.</li>
+      <li>Overconfidence on unverifiable tasks: When an agent cannot run a test to verify its work, it may stop early and report success while quietly skipping edge cases.</li>
+    </ul>
+    <h2>Practical Guardrails for Using Agents Today</h2>
+    <p>When I synthesize the advice from Anthropic's engineering guide, OpenAI's agent framework documentation, and recent benchmark analyses, a pragmatic playbook emerges. Teams getting real value from AI agents today do not hand them open-ended root access and hope for the best. They scope each agent narrowly, give it clear and well-documented tools, and run it inside sandboxed environments with strict permission boundaries.</p>
+    <p>They also place human approval gates in front of irreversible actions such as sending external communications, modifying production databases, or executing financial transactions. Just as important, they build observability into the loop from day one, logging every tool call, input, output, and decision so engineers can inspect exactly where an agent went off track and tighten the harness.</p>
+    <p>AI agents represent a genuine architectural shift from passive text generation to active software execution. Tool standards like MCP, stronger reasoning models, and better orchestration frameworks have moved agents out of the toy phase and into real workflows. At the same time, their failure modes remind us that autonomy is not an all-or-nothing switch. The most effective way to use this new generation of agents is to pair their speed and breadth with crisp verification, tight permissions, and human judgment wherever the cost of a mistake is high.</p>
+    <h2>Sources</h2>
+    <ul>
+      <li><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener nofollow">https://www.anthropic.com/research/building-effective-agents</a></li>
+      <li><a href="https://www.anthropic.com/news/model-context-protocol" target="_blank" rel="noopener nofollow">https://www.anthropic.com/news/model-context-protocol</a></li>
+      <li><a href="https://modelcontextprotocol.io/introduction" target="_blank" rel="noopener nofollow">https://modelcontextprotocol.io/introduction</a></li>
+      <li><a href="https://openai.com/index/new-tools-for-building-agents/" target="_blank" rel="noopener nofollow">https://openai.com/index/new-tools-for-building-agents/</a></li>
+      <li><a href="https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf" target="_blank" rel="noopener nofollow">https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf</a></li>
+      <li><a href="https://arxiv.org/abs/2404.07972" target="_blank" rel="noopener nofollow">https://arxiv.org/abs/2404.07972</a></li>
+      <li><a href="https://openai.com/index/introducing-swe-bench-verified/" target="_blank" rel="noopener nofollow">https://openai.com/index/introducing-swe-bench-verified/</a></li>
+      <li><a href="https://hai.stanford.edu/ai-index/2026-ai-index-report" target="_blank" rel="noopener nofollow">https://hai.stanford.edu/ai-index/2026-ai-index-report</a></li>
+    </ul>
+    <p>More from Val Khazin: <a href="https://valentinkhazin.online/">https://valentinkhazin.online/</a> · <a href="https://medium.com/@valkhazin" target="_blank" rel="noopener">https://medium.com/@valkhazin</a> · <a href="https://linktr.ee/valkhazin" target="_blank" rel="noopener">https://linktr.ee/valkhazin</a></p>
+  </article>
+    <footer class="site-footer">
+      <ul class="footer-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/archive/">Archive</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+        <li><a href="/terms/">Terms</a></li>
+        <li><a href="/disclaimer/">Disclaimer</a></li>
+      </ul>
+      <p>&copy; Val Khazin. All rights reserved.</p>
+    </footer>
+  </div>
+</body>
+</html>
