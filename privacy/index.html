@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy Policy | Val Khazin</title>
-  <meta name="description" content="How valentinkhazin.online handles information: no analytics, cookies, forms or third-party scripts; hosting by GitHub Pages, which logs IP addresses for security.">
+  <meta name="description" content="How valentinkhazin.online handles information: cookie-free Cloudflare Web Analytics to count visits; no advertising, cookies or forms; hosting by GitHub Pages, which logs IP addresses for security.">
   <link rel="canonical" href="https://valentinkhazin.online/privacy/">
   <link rel="icon" type="image/png" href="/avatar.png">
   <link rel="stylesheet" href="/site.css">
@@ -21,15 +21,15 @@
       <p class="lede">What this site collects, who hosts it, and your choices.</p>
     </header>
     <main class="doc">
-      <p><strong>Effective date:</strong> December 24, 2026</p>
-      <p>This policy explains what information is handled when you visit valentinkhazin.online (&ldquo;this site&rdquo;), the personal website of Val Khazin (&ldquo;I&rdquo;, &ldquo;me&rdquo;). In short: this site has no analytics, advertising, cookies, forms or third-party scripts, and I do not collect or sell personal information. The site&rsquo;s host, GitHub, logs visitors&rsquo; IP addresses for security purposes, as described below.</p>
+      <p><strong>Effective date:</strong> December 26, 2026</p>
+      <p>This policy explains what information is handled when you visit valentinkhazin.online (&ldquo;this site&rdquo;), the personal website of Val Khazin (&ldquo;I&rdquo;, &ldquo;me&rdquo;). In short: this site has no advertising, cookies or forms; it uses Cloudflare Web Analytics, which does not use cookies, to count visits; and I do not sell personal information. The site&rsquo;s host, GitHub, logs visitors&rsquo; IP addresses for security purposes, as described below.</p>
       <section aria-labelledby="collected">
         <h2 id="collected">What this site collects</h2>
         <p>This site is a set of static web pages. It has no user accounts, sign-up or contact forms, comments or newsletter, so it never asks you to type in personal information.</p>
         <ul>
-          <li><strong>No analytics or tracking.</strong> The site does not use analytics tools, tracking pixels, advertising networks or social media widgets.</li>
-          <li><strong>No third-party scripts or embeds.</strong> The only scripts in these pages are structured data (JSON-LD) that describe the page to search engines. They do not run code or collect anything. There are no embedded videos, maps or social posts.</li>
-          <li><strong>Self-hosted fonts and images.</strong> Fonts and images are served from this site itself, not from Google Fonts or any other content delivery network, so viewing a page does not send requests to other companies.</li>
+          <li><strong>No advertising or tracking pixels.</strong> The site does not use advertising networks, tracking pixels or social media widgets.</li>
+          <li><strong>One analytics script, no embeds.</strong> Apart from the Cloudflare Web Analytics script described under Analytics below, the only scripts in these pages are structured data (JSON-LD) that describe the page to search engines. They do not run code or collect anything. There are no embedded videos, maps or social posts.</li>
+          <li><strong>Self-hosted fonts and images.</strong> Fonts and images are served from this site itself, not from Google Fonts or any other content delivery network, so loading them does not send requests to other companies. The one exception is the Cloudflare Web Analytics script, which each page loads from Cloudflare.</li>
         </ul>
       </section>
       <section aria-labelledby="hosting">
@@ -37,13 +37,19 @@
         <p>This site is hosted on GitHub Pages, a service of GitHub, Inc. As with any website, your browser sends standard technical information to the server when it requests a page, such as your IP address, browser type and the address of the page requested.</p>
         <p>According to <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages#data-collection">GitHub&rsquo;s GitHub Pages documentation</a>, when a GitHub Pages site is visited, the visitor&rsquo;s IP address is logged and stored for security purposes, whether or not the visitor is signed in to GitHub. GitHub handles that information under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub General Privacy Statement</a>.</p>
       </section>
+      <section aria-labelledby="analytics">
+        <h2 id="analytics">Analytics</h2>
+        <p>This site uses Cloudflare Web Analytics, a service of Cloudflare, Inc., to count visits. It uses no cookies and does no cross-site tracking: it does not follow you to other websites.</p>
+        <p>The analytics script is loaded from static.cloudflareinsights.com. It records aggregate information: page views, the referrer (the page that sent you here), and country and device information, such as the type of browser and device.</p>
+        <p>Cloudflare handles this information under the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare Privacy Policy</a>.</p>
+      </section>
       <section aria-labelledby="cookies">
         <h2 id="cookies">Cookies</h2>
         <p>This site does not set cookies and does not use local storage or similar technologies to recognize or track you. Your browser may keep a cached copy of pages and files so they load faster; that cache stays on your device and you can clear it at any time.</p>
       </section>
       <section aria-labelledby="third-parties">
         <h2 id="third-parties">Third parties</h2>
-        <p>The only third party involved in serving this site is GitHub, which hosts it. You can read how GitHub handles data in the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub General Privacy Statement</a>. I do not share information about visitors with anyone else.</p>
+        <p>Two third parties are involved in this site: GitHub, which hosts it, and Cloudflare, which provides the Cloudflare Web Analytics service described under Analytics. You can read how GitHub handles data in the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub General Privacy Statement</a> and how Cloudflare handles data in the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare Privacy Policy</a>. I do not share information about visitors with anyone else.</p>
       </section>
       <section aria-labelledby="no-selling">
         <h2 id="no-selling">No selling of data</h2>
@@ -88,5 +94,6 @@
       <p>&copy; Val Khazin. All rights reserved.</p>
     </footer>
   </div>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a31187bac17148e6b2c3c688240436bb"}'></script>
 </body>
 </html>
