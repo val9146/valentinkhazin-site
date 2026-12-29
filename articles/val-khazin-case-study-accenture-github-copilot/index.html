@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Case Study by Val Khazin: What Accenture Publicly Reported After Deploying GitHub Copilot</title>
+  <meta name="description" content="What a real randomized controlled trial at Accenture and a companion multi-company field study in Management Science publicly reported about AI coding assistants in enterprise software teams.">
+  <link rel="canonical" href="https://valentinkhazin.online/articles/val-khazin-case-study-accenture-github-copilot/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "A Case Study by Val Khazin: What Accenture Publicly Reported After Deploying GitHub Copilot",
+    "author": {
+      "@type": "Person",
+      "@id": "https://valentinkhazin.online/#person",
+      "name": "Val Khazin",
+      "url": "https://valentinkhazin.online/"
+    },
+    "datePublished": "2026-12-29",
+    "mainEntityOfPage": "https://valentinkhazin.online/articles/val-khazin-case-study-accenture-github-copilot/"
+  }
+  </script>
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <a class="brand" href="https://valentinkhazin.online/">Val Khazin</a>
+      <nav class="topnav" aria-label="Main"><a href="/about/">About</a></nav>
+    </div>
+    <article>
+    <h1>A Case Study by Val Khazin: What Accenture Publicly Reported After Deploying GitHub Copilot</h1>
+    <p class="byline">Val Khazin</p>
+    <p>Much of the public conversation around AI coding assistants swings between two extremes. On one side are promotional demos showing a developer building an entire web application in five minutes. On the other side are skeptics warning that AI-generated code will flood repositories with subtle bugs, overwhelm peer reviewers, and slow engineering teams down. When I try to separate hype from reality in enterprise software, I look for randomized controlled trials conducted inside real production codebases rather than artificial coding puzzles.</p>
+    <p>One of the clearest public examples comes from Accenture, which partnered with GitHub to run a large-scale randomized controlled trial of GitHub Copilot across its own engineering workforce, and later participated in a broader peer-reviewed field study alongside Microsoft and an anonymous Fortune 100 company. The results, published on the GitHub Blog in May 2024 ("Research: Quantifying GitHub Copilot's impact in the enterprise with Accenture") and in the academic paper "The Effects of Generative AI on High-Skilled Work: Evidence from Three Field Experiments with Software Developers" by Zheyuan Cui, Mert Demirer, Sonia Jaffe, Leon Musolff, Sida Peng, and Tobias Salz (published in Management Science), give us concrete, audited numbers on what actually changes when an enterprise hands an AI coding assistant to working developers.</p>
+    <h2>Why Accenture's Study Stood Out</h2>
+    <p>Earlier studies of AI coding tools mostly relied on two weaker forms of evidence. The first was self-reported developer surveys, which capture how fast engineers feel they are working but cannot prove that output or code quality actually improved. The second was controlled lab tasks, such as the 2023 study by Sida Peng and colleagues ("The Impact of AI on Developer Productivity: Evidence from GitHub Copilot"), where 95 programmers were timed while implementing a standalone HTTP server in JavaScript. Lab experiments are valuable, yet writing a small greenfield server from scratch looks very different from maintaining sprawling enterprise software with strict security reviews, automated build pipelines, and legacy dependencies.</p>
+    <p>Accenture and GitHub designed their enterprise trial to measure real work inside real repositories. Rather than asking developers to complete toy exercises, they split roughly 650 Accenture developers into a treatment group of about 450 engineers who received GitHub Copilot and a control group of about 200 engineers who worked without it. Instead of stopping at opinion surveys, the researchers tracked objective DevOps telemetry across pull requests, merge rates, and automated builds.</p>
+    <h2>What the Objective Engineering Metrics Showed</h2>
+    <p>The headline finding from the May 2024 GitHub and Accenture report was not just that developers wrote more code, but that the extra code cleared both human review and automated testing.</p>
+    <p>Three quantitative telemetry metrics stood out in the published report:</p>
+    <ul>
+      <li>Pull request volume increased by 8.69 percent per week among developers using GitHub Copilot compared to the control group. In enterprise software delivery, pull requests represent discrete units of proposed work, from bug fixes to new features, submitted for team review.</li>
+      <li>Pull request merge rates rose by 15 percent. This metric directly addressed one of the sharpest criticisms of AI coding assistants: that faster code generation simply dumps low-quality drafts onto senior reviewers who then reject them. A higher merge rate alongside higher pull request volume indicated that the code met team standards cleanly enough to be accepted into production branches.</li>
+      <li>Successful builds jumped by 84 percent in the treatment group compared to the control group. Automated continuous integration and continuous delivery (CI/CD) pipelines are unforgiving; they fail on syntax mistakes, broken dependencies, and failing unit tests. Seeing build success rise sharply alongside higher output suggested that developers were spending less time wrestling with broken commits and routine implementation errors.</li>
+    </ul>
+    <p>Alongside the repository telemetry, the GitHub and Accenture report published code adoption and retention figures from developers' editors. Engineers retained 88 percent of the characters suggested by GitHub Copilot inside their code editors, meaning they were not constantly deleting or rewriting the suggestions immediately after accepting them. In addition, 90 percent of surveyed developers reported committing code that had been suggested by Copilot, and 91 percent reported that their teams had merged pull requests containing Copilot-suggested code.</p>
+    <h2>How Developers Experienced the Shift</h2>
+    <p>Productivity metrics alone can hide burnout if a tool makes a job feel more mechanical or exhausting. In Accenture's study, the qualitative developer experience moved in the same direction as the engineering telemetry. According to the published GitHub Blog report, 95 percent of developers in the trial said they enjoyed coding more when using GitHub Copilot, and 90 percent reported feeling more fulfilled in their jobs.</p>
+    <p>That alignment between objective output and subjective satisfaction helps explain Accenture's business decision after the trial concluded. Rather than keeping the tool confined to a small innovation lab, GitHub's customer story for Accenture describes 12,000 developers using GitHub Copilot.</p>
+    <h2>Putting Accenture in Context: The Three-Company Field Experiment</h2>
+    <p>A single company's internal blog post, even one built on a randomized trial, always invites a healthy question: would those gains hold up under independent academic scrutiny and across multiple organizations? That is where the companion Management Science study by Cui, Demirer, Jaffe, Musolff, Peng, and Salz adds essential rigor.</p>
+    <p>The academic team pooled randomized field experiments conducted during normal business operations across three large enterprises: Microsoft, Accenture, and an unnamed Fortune 100 firm. Together, those three trials covered 4,867 software developers. When the researchers combined the experimental data across all three organizations, developers given access to the AI coding assistant completed 26.08 percent more tasks than developers in the control groups (with a standard error of 10.3 percent).</p>
+    <p>Equally important was a distributional finding in the Management Science paper: less experienced developers adopted the AI coding assistant at higher rates and achieved larger relative productivity gains than more senior engineers. That pattern makes intuitive sense to anyone who has watched how software teams operate. Junior developers spend a large share of their week looking up library syntax, writing boilerplate tests, and translating specifications into working code, all areas where an in-editor assistant removes immediate friction. Senior engineers spend a larger portion of their time on system architecture, cross-team alignment, and subtle design trade-offs that autocomplete alone cannot resolve.</p>
+    <h2>What These Numbers Do and Do Not Prove</h2>
+    <p>Whenever I read a corporate AI case study, I pay just as much attention to the boundaries of the evidence as to the headline percentages. Accenture's public results are encouraging, yet they do not mean AI coding assistants replace software engineers or automatically double a company's engineering velocity overnight.</p>
+    <p>First, an 8.69 percent lift in pull requests and a 26.08 percent pooled gain in completed tasks across the three-company academic study are meaningful operational improvements, not science-fiction leaps. Software delivery still depends on product clarity, code review discipline, testing infrastructure, and organizational coordination. If a company has slow deployment pipelines or unclear requirements, an AI assistant inside the editor will not fix those upstream bottlenecks.</p>
+    <p>Second, the strong gains in merge rates and successful builds happened inside an enterprise environment that already had structured peer review and automated CI/CD checks. In other words, human reviewers and automated test suites remained essential guardrails. AI-generated code did not bypass quality control; it passed through existing quality gates more smoothly.</p>
+    <p>Third, the wide standard error (10.3 percent) in the pooled Management Science estimate reminds us that real-world engineering teams are noisy environments. Tasks vary wildly in complexity, and adoption differs from one developer and one codebase to another. Measuring AI impact accurately requires large sample sizes, clear baselines, and patience rather than two-week pilot anecdotes.</p>
+    <h2>Practical Lessons for Organizations Evaluating AI Coding Tools</h2>
+    <p>The Accenture deployment offers a blueprint for how any technical organization can evaluate AI tools without relying on vendor promises or developer guesswork.</p>
+    <p>Start by running a true controlled comparison on real work rather than a toy hackathon. Tracking pull request volume, merge rates, build success, and code retention gives engineering leaders verifiable numbers they can inspect alongside developer satisfaction surveys. Expect the biggest early lift among less experienced developers and on routine implementation tasks, while preserving strict code review and automated testing as non-negotiable standards. Finally, give teams time to climb the learning curve: early weeks often involve experimentation and habit building, and measuring outcomes across several months rather than a single sprint reveals whether productivity gains stick once the novelty wears off.</p>
+    <p>As I look across the growing body of enterprise AI case studies, Accenture's GitHub Copilot trial stands out precisely because it is grounded in ordinary, measurable software engineering work. The numbers are neither miraculous nor trivial: they show a real, statistically measured improvement in throughput, build stability, and developer satisfaction when AI assistants are paired with disciplined engineering practices.</p>
+    <h2>Sources</h2>
+    <ul>
+      <li><a href="https://github.blog/news-insights/research/research-quantifying-github-copilots-impact-in-the-enterprise-with-accenture/" target="_blank" rel="noopener nofollow">https://github.blog/news-insights/research/research-quantifying-github-copilots-impact-in-the-enterprise-with-accenture/</a></li>
+      <li><a href="https://pubsonline.informs.org/doi/10.1287/mnsc.2025.00535" target="_blank" rel="noopener nofollow">https://pubsonline.informs.org/doi/10.1287/mnsc.2025.00535</a></li>
+      <li><a href="https://arxiv.org/abs/2302.06590" target="_blank" rel="noopener nofollow">https://arxiv.org/abs/2302.06590</a></li>
+      <li><a href="https://github.blog/news-insights/research/research-quantifying-github-copilots-impact-on-developer-productivity-and-happiness/" target="_blank" rel="noopener nofollow">https://github.blog/news-insights/research/research-quantifying-github-copilots-impact-on-developer-productivity-and-happiness/</a></li>
+      <li><a href="https://github.com/customer-stories/accenture" target="_blank" rel="noopener nofollow">https://github.com/customer-stories/accenture</a></li>
+    </ul>
+    <p>More from Val Khazin: <a href="https://valentinkhazin.online/">https://valentinkhazin.online/</a> · <a href="https://medium.com/@valkhazin" target="_blank" rel="noopener">https://medium.com/@valkhazin</a> · <a href="https://linktr.ee/valkhazin" target="_blank" rel="noopener">https://linktr.ee/valkhazin</a></p>
+  </article>
+    <footer class="site-footer">
+      <ul class="footer-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/archive/">Archive</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+        <li><a href="/terms/">Terms</a></li>
+        <li><a href="/disclaimer/">Disclaimer</a></li>
+      </ul>
+      <p>&copy; Val Khazin. All rights reserved.</p>
+    </footer>
+  </div>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a31187bac17148e6b2c3c688240436bb"}'></script>
+</body>
+</html>

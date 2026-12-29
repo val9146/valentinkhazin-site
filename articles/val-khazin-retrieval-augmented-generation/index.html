@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Val Khazin on Retrieval-Augmented Generation: How AI Looks Things Up Before It Answers</title>
+  <meta name="description" content="How retrieval-augmented generation connects large language models to live external documents, why classic vector search falls short, and how hybrid search, GraphRAG, and contextual retrieval fix it.">
+  <link rel="canonical" href="https://valentinkhazin.online/articles/val-khazin-retrieval-augmented-generation/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Val Khazin on Retrieval-Augmented Generation: How AI Looks Things Up Before It Answers",
+    "author": {
+      "@type": "Person",
+      "@id": "https://valentinkhazin.online/#person",
+      "name": "Val Khazin",
+      "url": "https://valentinkhazin.online/"
+    },
+    "datePublished": "2026-12-29",
+    "mainEntityOfPage": "https://valentinkhazin.online/articles/val-khazin-retrieval-augmented-generation/"
+  }
+  </script>
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <a class="brand" href="https://valentinkhazin.online/">Val Khazin</a>
+      <nav class="topnav" aria-label="Main"><a href="/about/">About</a></nav>
+    </div>
+    <article>
+    <h1>Val Khazin on Retrieval-Augmented Generation: How AI Looks Things Up Before It Answers</h1>
+    <p class="byline">Val Khazin</p>
+    <p>When I watch someone test a large language model on a niche or fast-changing subject, the same frustration usually surfaces within five minutes. The model writes with impressive fluency, structures its paragraphs cleanly, and still invents a policy clause from three years ago or misses a product update published last week. That failure is not a quirk of one company's chatbot. It is a structural consequence of how standalone language models store information.</p>
+    <p>A standard language model holds its knowledge inside billions of numerical weights learned during training. Researchers call this parametric memory. Updating parametric memory means retraining or fine-tuning the model, which is expensive, slow, and hard to audit. Worse, when a model has to recall a specific fact from compressed weights, it can blend similar memories together and state a plausible falsehood with complete confidence.</p>
+    <p>Retrieval-Augmented Generation, usually shortened to RAG, offers a direct architectural alternative. Instead of asking the model to memorize every manual, memo, and regulatory update in advance, a RAG system lets the model look up relevant passages from an external knowledge base at the moment a question is asked, then write its answer using those retrieved passages as evidence. In plain terms, RAG turns a closed-book exam into an open-book one.</p>
+    <h2>Where Retrieval-Augmented Generation Came From</h2>
+    <p>The term did not start as marketing jargon. In May 2020, Patrick Lewis, Ethan Perez, Douwe Kiela, and colleagues from Facebook AI Research, University College London, and New York University published a paper titled "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks" (later presented at NeurIPS 2020). Their core insight was straightforward: combine a pre-trained sequence-to-sequence language model, which provides parametric memory and fluent writing, with a non-parametric memory built from a dense vector index of Wikipedia.</p>
+    <p>In that 2020 architecture, the generator was BART and the retriever was Dense Passage Retrieval (DPR), a neural search method introduced earlier that same year by Vladimir Karpukhin and colleagues. Rather than matching only exact keywords, DPR encoded both questions and Wikipedia passages into dense numerical vectors so that semantically similar texts landed close to one another in mathematical space. When a question arrived, the retriever fetched the top matching passages and handed them to the generator.</p>
+    <p>Lewis and his coauthors tested two variants of this setup. The first, called RAG-Sequence, used the same set of retrieved documents to generate an entire answer from start to finish. The second, called RAG-Token, allowed the model to consult different retrieved passages for each generated token, letting it synthesize facts from multiple documents within a single sentence. On open-domain question answering benchmarks, these hybrid models outperformed much larger purely parametric models while producing more specific, factual, and verifiable text. Most importantly, updating the system's world knowledge no longer required retraining the neural network; swapping out the underlying document index was enough.</p>
+    <h2>How a Standard RAG Pipeline Works Step by Step</h2>
+    <p>Although modern production systems have evolved well beyond a 2020 Wikipedia index, the basic lifecycle of a RAG pipeline remains easy to trace. Every RAG deployment has two phases: an offline indexing phase that prepares documents in advance, and an online query phase that runs when a user asks a question.</p>
+    <p>During the indexing phase, the system ingests source files such as PDFs, web pages, support articles, or internal policy documents. Because language models have finite context windows and because retrieving an entire 200-page manual for a one-sentence question wastes space and degrades attention, the pipeline splits each document into smaller pieces called chunks. Each chunk is passed through an embedding model, which converts the text into a vector of numbers representing its meaning. Those vectors, along with metadata such as the document title, section heading, and publication date, are stored in a vector database.</p>
+    <p>During the query phase, the user's question is converted into a vector by the same embedding model. The vector database searches for the stored chunks whose vectors are mathematically closest to the query vector, returning the top candidates, often anywhere from five to twenty passages. The application then assembles a prompt containing the user's original question, the retrieved chunks, and instructions telling the language model to ground its response in the provided text and cite its sources. Only then does the language model generate the final answer.</p>
+    <p>For organizations trying to deploy AI safely, this architecture solves three immediate problems at once:</p>
+    <ul>
+      <li>Freshness: New documents can be indexed in minutes, so answers reflect current prices, policies, or research without waiting for a new model release.</li>
+      <li>Provenance: Because the system knows exactly which chunks were placed into the prompt, it can attach links or citations so a human reader can verify every claim.</li>
+      <li>Access control: Unlike knowledge baked into model weights, external document indexes can enforce permissions, ensuring a user only retrieves files they are authorized to read.</li>
+    </ul>
+    <h2>Why Naive RAG Breaks Down in Real Deployments</h2>
+    <p>If RAG is so clean in theory, why do so many early enterprise prototypes disappoint their users? As I have followed engineering postmortems and academic surveys such as the 2023 survey "Retrieval-Augmented Generation for Large Language Models" by Yunfan Gao and colleagues, the same handful of failure modes appear again and again.</p>
+    <p>The first problem is chunking blindness. Splitting a document every few hundred words often severs a paragraph from the title, table header, or section context that gives it meaning. A chunk stating that revenue grew 12 percent year over year is nearly useless if the company name and fiscal quarter lived three paragraphs earlier, leaving the search engine unable to connect it to the right query.</p>
+    <p>The second problem is the weakness of pure vector search on exact terms. Dense embeddings excel at conceptual similarity, recognizing that "car" and "automobile" share meaning, yet they frequently stumble on exact identifiers such as part numbers, legal statute codes, error strings, or rare acronyms where the reader needs an exact string match rather than a conceptually adjacent guide.</p>
+    <p>The third problem is ranking noise and global synthesis. Retrieving the top 20 chunks by vector similarity does not guarantee that the best passage sits at the top, and feeding partially relevant snippets into a model increases latency while raising the odds of distraction. Worse, standard RAG is built for local lookups: if a reader asks for recurring supply-chain risks across forty quarterly reports, no five isolated chunks hold the whole answer.</p>
+    <h2>Hybrid Search and Reranking: Fixing Everyday Retrieval</h2>
+    <p>In practice, teams rarely rely on pure vector search anymore. The industry baseline has shifted to hybrid search paired with a second-stage reranker.</p>
+    <p>Hybrid search runs two complementary retrieval engines in parallel. One is dense vector search, which captures semantic intent and paraphrasing. The other is sparse lexical search, most commonly BM25, a battle-tested ranking algorithm that scores exact keyword matches and gives extra weight to rare, distinctive terms. If a user asks about a specific form number or proper noun, BM25 catches it immediately; if the user describes a concept in everyday language, vector search bridges the vocabulary gap.</p>
+    <p>Because vector similarity scores and BM25 scores live on different mathematical scales, the system merges the two ranked lists using a method such as Reciprocal Rank Fusion (RRF), which rewards documents that rank well across either or both engines. Next, a specialized cross-encoder reranker inspects the top candidate passages alongside the exact user query. Unlike fast first-stage retrievers that encode queries and documents separately, a cross-encoder reads the query and each candidate chunk together, allowing much finer judgment of relevance. Only the highest-scoring passages after reranking are passed to the language model.</p>
+    <h2>Contextual Retrieval and GraphRAG: Two Major Advances</h2>
+    <p>Two widely discussed techniques published in 2024 tackle the deeper structural limits of chunking and global reasoning.</p>
+    <p>The first is Contextual Retrieval, published by Anthropic in September 2024. To solve the problem of chunks losing their surrounding meaning, Anthropic proposed using a language model during the indexing phase to generate a short, chunk-specific explanation of 50 to 100 tokens that situates each chunk within its full source document. That concise context is prepended to the chunk before the chunk is embedded and before it is indexed for BM25 keyword search. For example, a bare financial sentence gets a brief header naming the company, report, and period it came from.</p>
+    <p>Anthropic evaluated this approach across multiple domains by measuring the top-20 retrieval failure rate, meaning how often the system failed to include the right chunk among its top 20 retrieved results. Starting from a baseline failure rate of 5.7 percent with standard embeddings, adding Contextual Embeddings alone cut the failure rate by 35 percent, down to 3.7 percent. Combining Contextual Embeddings with Contextual BM25 reduced the failure rate by 49 percent, down to 2.9 percent. Adding a reranking step on top of both brought the total reduction to 67 percent, dropping the failure rate to 1.9 percent. Using prompt caching to avoid re-reading the full document for every chunk kept the indexing cost low enough for practical production use.</p>
+    <p>The second major advance is GraphRAG, introduced by Darren Edge and colleagues at Microsoft Research in their 2024 paper "From Local to Global: A Graph RAG Approach to Query-Focused Summarization." Instead of treating a document collection as a flat pile of text chunks, GraphRAG uses a language model during indexing to extract named entities, relationships, and key claims into a structured knowledge graph. It then applies a hierarchical community detection algorithm, specifically the Leiden algorithm, to cluster closely connected entities into thematic groups at multiple levels of granularity, and pre-generates summaries for each community.</p>
+    <p>When a user asks a broad sense-making question across an entire dataset, GraphRAG does not hunt for a few isolated paragraphs. It synthesizes answers from those pre-built community summaries using a map-reduce style process, combining local details into a coherent global view. In Microsoft Research's evaluations on large narrative datasets, this graph-based approach substantially outperformed standard vector RAG on comprehensiveness and diversity for global questions. The trade-off is higher upfront indexing cost, since building the entity graph and summaries requires many language model calls before the first question is even asked.</p>
+    <h2>Does Long-Context AI Replace RAG?</h2>
+    <p>As frontier language models have expanded their context windows to hundreds of thousands or even millions of tokens, a fair question comes up in almost every technical discussion I read: why build a retrieval pipeline at all if you can simply paste an entire library into the prompt?</p>
+    <p>Long context windows genuinely replace RAG for smaller, self-contained workloads. If your entire knowledge base fits comfortably inside a single prompt, say a few dozen pages of contracts or a compact codebase, handing the full text directly to a long-context model with prompt caching is simpler to build and avoids chunking errors altogether.</p>
+    <p>For large or dynamic collections, however, RAG remains essential for three practical reasons. First, cost and latency still scale with the amount of text a model must process; feeding ten million words of company archives into every customer support query is neither fast nor economical. Second, even models with very large context windows can experience degraded recall when a critical fact is buried inside massive amounts of distracting text. Third, real-world knowledge bases change constantly and contain millions of documents with strict per-user access permissions. Retrieval acts as both a cost filter and a security boundary.</p>
+    <p>In reality, long context and RAG work best together. Larger context windows allow RAG systems to retrieve bigger, more complete passages rather than tiny snippets, while strong retrieval ensures the model only reads material that matters. From the 2020 Lewis et al. paper to hybrid search, Contextual Retrieval, and GraphRAG, the overarching lesson is clear: intelligence alone is not enough for reliable AI. Giving a model the right evidence at the right moment is often what determines whether an AI system earns trust in the real world.</p>
+    <h2>Sources</h2>
+    <ul>
+      <li><a href="https://arxiv.org/abs/2005.11401" target="_blank" rel="noopener nofollow">https://arxiv.org/abs/2005.11401</a></li>
+      <li><a href="https://arxiv.org/abs/2004.04906" target="_blank" rel="noopener nofollow">https://arxiv.org/abs/2004.04906</a></li>
+      <li><a href="https://arxiv.org/abs/2312.10997" target="_blank" rel="noopener nofollow">https://arxiv.org/abs/2312.10997</a></li>
+      <li><a href="https://www.anthropic.com/research/contextual-retrieval" target="_blank" rel="noopener nofollow">https://www.anthropic.com/research/contextual-retrieval</a></li>
+      <li><a href="https://arxiv.org/abs/2404.16130" target="_blank" rel="noopener nofollow">https://arxiv.org/abs/2404.16130</a></li>
+    </ul>
+    <p>More from Val Khazin: <a href="https://valentinkhazin.online/">https://valentinkhazin.online/</a> · <a href="https://medium.com/@valkhazin" target="_blank" rel="noopener">https://medium.com/@valkhazin</a> · <a href="https://linktr.ee/valkhazin" target="_blank" rel="noopener">https://linktr.ee/valkhazin</a></p>
+  </article>
+    <footer class="site-footer">
+      <ul class="footer-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/archive/">Archive</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+        <li><a href="/terms/">Terms</a></li>
+        <li><a href="/disclaimer/">Disclaimer</a></li>
+      </ul>
+      <p>&copy; Val Khazin. All rights reserved.</p>
+    </footer>
+  </div>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a31187bac17148e6b2c3c688240436bb"}'></script>
+</body>
+</html>
